@@ -45,6 +45,11 @@ app.use(express.json({ limit: "5mb" }));
 const uploadsPath = path.resolve("uploads");
 app.use("/uploads", express.static(uploadsPath));
 
+// Health check
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, timestamp: new Date().toISOString() });
+});
+
 // API Routes
 app.use("/api", authRouter);
 app.use("/api", peopleRouter);
@@ -54,11 +59,6 @@ app.use("/api", teamsRouter);
 app.use("/api", communityRouter);
 app.use("/api", resourcesRouter);
 app.use("/api", adminRouter);
-
-// Health check
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, timestamp: new Date().toISOString() });
-});
 
 // Centralized error handler
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
