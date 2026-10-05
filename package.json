@@ -1,0 +1,16 @@
+{
+  "name": "campusconnect",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CampusConnect — verified campus community network (CIE demo)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "setup": "npm run install:all && npm --prefix server run db:reset",
+    "dev": "concurrently -n server,client -c blue,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "reset": "npm --prefix server run db:reset",
+    "test": "npm --prefix server test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
