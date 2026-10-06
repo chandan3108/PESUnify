@@ -16,6 +16,10 @@ import teamsRouter from "./routes/teams.js";
 import communityRouter from "./routes/community.js";
 import resourcesRouter from "./routes/resources.js";
 import adminRouter from "./routes/admin.js";
+import uploadsRouter from "./routes/uploads.js";
+import showcaseRouter from "./routes/showcase.js";
+import clubsRouter from "./routes/clubs.js";
+import eventsRouter from "./routes/events.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -41,7 +45,7 @@ app.use(
 app.use(cookieParser());
 app.use(express.json({ limit: "5mb" }));
 
-// Static files for uploads (notes, cheat sheets, posters)
+// Static files for uploads (notes, cheat sheets, posters, media)
 const uploadsPath = path.resolve("uploads");
 app.use("/uploads", express.static(uploadsPath));
 
@@ -59,6 +63,10 @@ app.use("/api", teamsRouter);
 app.use("/api", communityRouter);
 app.use("/api", resourcesRouter);
 app.use("/api", adminRouter);
+app.use("/api", uploadsRouter);
+app.use("/api", showcaseRouter);
+app.use("/api", clubsRouter);
+app.use("/api", eventsRouter);
 
 // Centralized error handler
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
@@ -76,5 +84,5 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`🚀 CampusConnect backend running on http://localhost:${PORT}`);
+  console.log(`PESUnify backend running on http://localhost:${PORT}`);
 });

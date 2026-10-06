@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.js";
 import { api } from "../lib/api.js";
-import { ShieldCheck, Sparkles, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { ShieldCheck, Sparkles, ArrowRight, CheckCircle2, AlertCircle, Link2 } from "lucide-react";
 
 export const Login: React.FC = () => {
   const { login, refreshUser } = useAuth();
@@ -106,13 +106,14 @@ export const Login: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center px-4">
         {/* Brand Header */}
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center text-3xl mx-auto shadow-xl shadow-indigo-500/20 mb-4 border border-indigo-400/30">
-          🎓
+        <div className="flex flex-col items-center justify-center mb-2">
+          <img
+            src="/pesunify-full.png"
+            alt="PESUnify"
+            className="h-24 w-auto object-contain drop-shadow-2xl"
+          />
         </div>
-        <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-200 bg-clip-text text-transparent">
-          CampusConnect
-        </h2>
-        <p className="mt-2 text-sm text-slate-400 max-w-sm mx-auto">
+        <p className="mt-1 text-sm text-slate-300 max-w-sm mx-auto">
           The verified campus community network for purposeful peer connection & collaboration.
         </p>
 
@@ -174,7 +175,7 @@ export const Login: React.FC = () => {
       </div>
 
       {/* Main Auth Card */}
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md px-4">
+      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md px-4 space-y-5">
         <div className="bg-white text-slate-900 py-8 px-6 sm:px-10 rounded-3xl shadow-2xl border border-slate-100">
           {/* Mode Switcher */}
           <div className="flex border-b border-slate-200 mb-6 text-sm font-bold">
@@ -248,9 +249,10 @@ export const Login: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 text-sm transition-all"
+                className="w-full py-3.5 px-6 bg-gradient-to-r from-[#0055ff] via-[#5b45f5] to-[#ff6600] hover:brightness-110 active:scale-[0.99] disabled:opacity-50 text-white font-extrabold rounded-2xl shadow-[0_12px_28px_-6px_rgba(0,102,255,0.45),0_8px_18px_-4px_rgba(255,102,0,0.35)] text-base transition-all flex items-center justify-center gap-2"
               >
-                {loading ? "Authenticating..." : "Sign In to CampusConnect"}
+                <span>{loading ? "Authenticating..." : "Log In to PESUnify"}</span>
+                {!loading && <ArrowRight className="w-5 h-5 text-white stroke-[2.5]" />}
               </button>
             </form>
           )}
@@ -372,9 +374,10 @@ export const Login: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 text-sm transition-all"
+                className="w-full py-3.5 px-6 bg-gradient-to-r from-[#0055ff] via-[#5b45f5] to-[#ff6600] hover:brightness-110 active:scale-[0.99] disabled:opacity-50 text-white font-extrabold rounded-2xl shadow-[0_12px_28px_-6px_rgba(0,102,255,0.45),0_8px_18px_-4px_rgba(255,102,0,0.35)] text-base transition-all flex items-center justify-center gap-2"
               >
-                {loading ? "Verifying..." : "Verify & Send OTP"}
+                <span>{loading ? "Verifying..." : "Verify & Send OTP"}</span>
+                {!loading && <ArrowRight className="w-5 h-5 text-white stroke-[2.5]" />}
               </button>
             </form>
           )}
@@ -410,12 +413,46 @@ export const Login: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition-all"
+                className="w-full py-3.5 px-6 bg-gradient-to-r from-[#0055ff] via-[#5b45f5] to-[#ff6600] hover:brightness-110 active:scale-[0.99] disabled:opacity-50 text-white font-extrabold rounded-2xl shadow-[0_12px_28px_-6px_rgba(0,102,255,0.45),0_8px_18px_-4px_rgba(255,102,0,0.35)] text-base transition-all flex items-center justify-center gap-2"
               >
-                {loading ? "Verifying..." : "Complete Verification"}
+                <span>{loading ? "Verifying..." : "Complete Verification"}</span>
+                {!loading && <ArrowRight className="w-5 h-5 text-white stroke-[2.5]" />}
               </button>
             </form>
           )}
+        </div>
+
+        {/* Campus Privacy & Service Notice */}
+        <div className="rounded-2xl border border-amber-900/40 bg-[#16100c]/80 backdrop-blur-md p-5 text-left shadow-xl space-y-2.5">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+            <h3 className="font-bold text-amber-400 text-sm tracking-wide">
+              Campus Privacy & Service Notice
+            </h3>
+          </div>
+          <p className="text-amber-200/90 text-xs leading-relaxed">
+            Your credentials are used only to fetch data from PESU Academy, Credentials are stored locally on browser and aren't saved on the servers, though session cookies are cached to improve speed :D
+          </p>
+          <div className="border-t border-amber-900/40 pt-2.5">
+            <p className="text-amber-400/80 text-xs leading-relaxed">
+              Since the project is running on a lot of free services there might be lag or issues!
+            </p>
+          </div>
+        </div>
+
+        {/* Team Tag */}
+        <div className="pt-2 pb-6 text-center space-y-1.5">
+          <span className="text-[10px] tracking-[0.28em] font-extrabold text-slate-400 uppercase block">
+            FROM
+          </span>
+          <div className="flex items-center justify-center gap-2">
+            <Link2 className="w-4 h-4 text-[#0066ff] stroke-[2.5]" />
+            <span className="text-sm font-black tracking-widest uppercase">
+              <span className="text-white">THE </span>
+              <span className="text-[#0066ff]">MISSING </span>
+              <span className="text-[#ff6b00]">LINK</span>
+            </span>
+          </div>
         </div>
       </div>
     </div>

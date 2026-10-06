@@ -1,26 +1,33 @@
 // Shared vocabulary for onboarding, matching and intent parsing.
 
 export const INTERESTS: { name: string; emoji: string }[] = [
-  { name: "Anime", emoji: "🎬" },
-  { name: "Gaming", emoji: "🎮" },
-  { name: "Music", emoji: "🎵" },
-  { name: "Digital Art", emoji: "🎨" },
-  { name: "Photography", emoji: "📸" },
-  { name: "Fitness", emoji: "💪" },
-  { name: "Cars", emoji: "🏎️" },
-  { name: "Coding", emoji: "💻" },
-  { name: "AI", emoji: "🤖" },
-  { name: "Robotics", emoji: "🦾" },
-  { name: "Movies", emoji: "🍿" },
-  { name: "Books", emoji: "📚" },
-  { name: "Travel", emoji: "✈️" },
-  { name: "Japanese Culture", emoji: "🇯🇵" },
-  { name: "Entrepreneurship", emoji: "🚀" },
-  { name: "Design", emoji: "✏️" },
-  { name: "Sports", emoji: "🏸" },
-  { name: "Game Development", emoji: "🕹️" },
-  { name: "Competitive Programming", emoji: "🧮" },
-  { name: "Hackathons", emoji: "🏆" },
+  { name: "Anime", emoji: "" },
+  { name: "Gaming", emoji: "" },
+  { name: "Music", emoji: "" },
+  { name: "Digital Art", emoji: "" },
+  { name: "Photography", emoji: "" },
+  { name: "Fitness", emoji: "" },
+  { name: "Cars", emoji: "" },
+  { name: "Coding", emoji: "" },
+  { name: "AI", emoji: "" },
+  { name: "Robotics", emoji: "" },
+  { name: "Movies", emoji: "" },
+  { name: "Books", emoji: "" },
+  { name: "Travel", emoji: "" },
+  { name: "Japanese Culture", emoji: "" },
+  { name: "Entrepreneurship", emoji: "" },
+  { name: "Design", emoji: "" },
+  { name: "Sports", emoji: "" },
+  { name: "Game Development", emoji: "" },
+  { name: "Competitive Programming", emoji: "" },
+  { name: "Hackathons", emoji: "" },
+  { name: "Open Source", emoji: "" },
+  { name: "Web3", emoji: "" },
+  { name: "Biotech", emoji: "" },
+  { name: "Cybersecurity", emoji: "" },
+  { name: "Automotive", emoji: "" },
+  { name: "Design Systems", emoji: "" },
+  { name: "Debating", emoji: "" },
 ];
 
 export const SKILLS: string[] = [
@@ -28,18 +35,19 @@ export const SKILLS: string[] = [
   "Deep Learning", "Data Science", "UI/UX", "Figma", "Blender", "Unity", "Unreal Engine",
   "Video Editing", "Public Speaking", "Marketing", "Writing", "Research", "Backend",
   "Flutter", "Cloud/DevOps", "Music Production", "Illustration", "Japanese (JLPT)",
+  "Rust", "Go", "TypeScript", "Docker", "Cybersecurity", "Web3", "IoT", "Bioinformatics", "PostgreSQL", "Tailwind CSS", "Solidity",
 ];
 
 export const GOALS: { key: string; label: string; emoji: string }[] = [
-  { key: "FRIENDS", label: "Friends", emoji: "👋" },
-  { key: "STUDY", label: "Study partners", emoji: "📚" },
-  { key: "HACKATHON", label: "Hackathon teammates", emoji: "🏆" },
-  { key: "PROJECT", label: "Project teammates", emoji: "🛠️" },
-  { key: "CLUBS", label: "Club members", emoji: "🏛️" },
-  { key: "EVENTS", label: "People to attend events with", emoji: "📅" },
-  { key: "MENTOR", label: "Mentors", emoji: "🧠" },
-  { key: "TEACH", label: "People to teach", emoji: "🧑‍🏫" },
-  { key: "CHAT", label: "Casual conversations", emoji: "💬" },
+  { key: "FRIENDS", label: "Friends", emoji: "" },
+  { key: "STUDY", label: "Study partners", emoji: "" },
+  { key: "HACKATHON", label: "Hackathon teammates", emoji: "" },
+  { key: "PROJECT", label: "Project teammates", emoji: "" },
+  { key: "CLUBS", label: "Club members", emoji: "" },
+  { key: "EVENTS", label: "People to attend events with", emoji: "" },
+  { key: "MENTOR", label: "Mentors", emoji: "" },
+  { key: "TEACH", label: "People to teach", emoji: "" },
+  { key: "CHAT", label: "Casual conversations", emoji: "" },
 ];
 
 export const CONNECTION_REASONS = [
@@ -72,6 +80,12 @@ export const SYNONYMS: Record<string, string> = {
   hackathon: "Hackathons", hackathons: "Hackathons",
   dsa: "Competitive Programming", leetcode: "Competitive Programming", "competitive programming": "Competitive Programming",
   coding: "Coding", code: "Coding", programming: "Coding",
+  opensource: "Open Source", "open source": "Open Source", foss: "Open Source", linux: "Open Source",
+  web3: "Web3", crypto: "Web3", blockchain: "Web3", ethereum: "Web3",
+  biotech: "Biotech", bio: "Biotech", bioinformatics: "Biotech",
+  security: "Cybersecurity", cybersecurity: "Cybersecurity", hacking: "Cybersecurity", ctf: "Cybersecurity",
+  formula: "Automotive", racing: "Automotive",
+  debate: "Debating", debating: "Debating", mun: "Debating",
 };
 
 export const SKILL_SYNONYMS: Record<string, string> = {
@@ -84,6 +98,8 @@ export const SKILL_SYNONYMS: Record<string, string> = {
   marketing: "Marketing", writing: "Writing", research: "Research", backend: "Backend", "back-end": "Backend",
   flutter: "Flutter", app: "Flutter", devops: "Cloud/DevOps", cloud: "Cloud/DevOps",
   "music production": "Music Production", illustration: "Illustration", illustrator: "Illustration",
+  rust: "Rust", go: "Go", golang: "Go", typescript: "TypeScript", ts: "TypeScript",
+  docker: "Docker", iot: "IoT", solidity: "Solidity", postgres: "PostgreSQL", postgresql: "PostgreSQL",
 };
 
 /** For a project domain, which skills does a complete team typically need? */

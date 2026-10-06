@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext.js";
+import { ThemeProvider } from "./context/ThemeContext.js";
 import { Layout } from "./components/Layout.js";
 
 // Pages
@@ -23,13 +24,22 @@ import { Leaderboard } from "./pages/Leaderboard.js";
 import { Settings } from "./pages/Settings.js";
 import { Admin } from "./pages/Admin.js";
 import { GlobalSearch } from "./pages/GlobalSearch.js";
+import { EditProfile } from "./pages/EditProfile.js";
+import { Clubs } from "./pages/Clubs.js";
+import { ClubDetail } from "./pages/ClubDetail.js";
+import { ClubReview } from "./pages/ClubReview.js";
+import { RecruitmentDrive } from "./pages/RecruitmentDrive.js";
+import { MyApplications } from "./pages/MyApplications.js";
+import { CreateCommunity } from "./pages/CreateCommunity.js";
+import { CreateEvent } from "./pages/CreateEvent.js";
+import { CreateClub } from "./pages/CreateClub.js";
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-400 text-xs font-semibold">
+      <div className="min-h-screen flex items-center justify-center bg-transparent text-slate-400 text-xs font-semibold">
         Verifying student session...
       </div>
     );
@@ -44,9 +54,10 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
           <Route path="/login" element={<Login />} />
 
           {/* Protected Routes */}
@@ -139,6 +150,78 @@ export const App: React.FC = () => {
             }
           />
           <Route
+            path="/profile/edit"
+            element={
+              <ProtectedRoute>
+                <EditProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/clubs"
+            element={
+              <ProtectedRoute>
+                <Clubs />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/clubs/new"
+            element={
+              <ProtectedRoute>
+                <CreateClub />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/clubs/:slug"
+            element={
+              <ProtectedRoute>
+                <ClubDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/clubs/:slug/recruitment/:id/review"
+            element={
+              <ProtectedRoute>
+                <ClubReview />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/recruitments/:id"
+            element={
+              <ProtectedRoute>
+                <RecruitmentDrive />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/applications"
+            element={
+              <ProtectedRoute>
+                <MyApplications />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/communities/new"
+            element={
+              <ProtectedRoute>
+                <CreateCommunity />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/events/new"
+            element={
+              <ProtectedRoute>
+                <CreateEvent />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/communities"
             element={
               <ProtectedRoute>
@@ -215,5 +298,6 @@ export const App: React.FC = () => {
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+  </ThemeProvider>
   );
 };

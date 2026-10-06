@@ -15,7 +15,7 @@ async function issueOtp(email: string) {
   const code = String(Math.floor(100000 + Math.random() * 900000));
   await prisma.otpCode.deleteMany({ where: { email } });
   await prisma.otpCode.create({ data: { email, codeHash: sha(code), expiresAt: new Date(Date.now() + 10 * 60_000) } });
-  console.log(`\n📧  OTP for ${email}: ${code}\n`);
+  console.log(`\n[OTP] Code for ${email}: ${code}\n`);
   return code;
 }
 
@@ -98,8 +98,9 @@ r.get("/auth/me", h(async (req, res) => {
   });
   res.json({
     user: {
-      ...toCard(full),
+      ...toCard(full, u),
       email: full.email,
+      namePrivacy: full.namePrivacy || "REAL_NAME",
       onboarded: full.onboarded,
       visibility: full.visibility,
       safeMode: full.safeMode,

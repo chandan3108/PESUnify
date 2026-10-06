@@ -5,6 +5,8 @@ import { getSocket, disconnectSocket } from "../lib/socket.js";
 export interface User {
   id: string;
   name: string;
+  username?: string | null;
+  namePrivacy?: string;
   email: string;
   department: string;
   semester: number;
@@ -67,7 +69,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const socket = getSocket();
 
     const handleForceLogout = (data: { reason: string }) => {
-      alert(`⚠️ You were logged out: ${data.reason}`);
+      alert(`You were logged out: ${data.reason}`);
       setUser(null);
       window.location.href = "/login";
     };

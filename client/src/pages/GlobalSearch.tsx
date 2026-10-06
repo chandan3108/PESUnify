@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { api } from "../lib/api.js";
 import { MatchCard } from "../components/MatchCard.js";
-import { Search, Users, Flame, BookOpen, Calendar, MessageSquare } from "lucide-react";
+import { Search, Users, Flame, BookOpen, Calendar, MessageSquare, MapPin } from "lucide-react";
 
 export const GlobalSearch: React.FC = () => {
   const [params] = useSearchParams();
@@ -114,7 +114,10 @@ export const GlobalSearch: React.FC = () => {
                         <Link to={`/events/${e.id}`} className="font-bold text-slate-800 hover:text-indigo-600">
                           {e.title}
                         </Link>
-                        <div className="text-[10px] text-slate-400">📍 {e.location}</div>
+                        <div className="text-[10px] text-slate-400 flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-slate-400" />
+                          <span>{e.location}</span>
+                        </div>
                       </div>
                       <Link to={`/events/${e.id}`} className="font-bold text-indigo-600">
                         RSVP →

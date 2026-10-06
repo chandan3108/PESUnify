@@ -121,10 +121,10 @@ r.get("/leaderboard", h(async (_req, res) => {
     };
     const points = breakdown.resources + breakdown.answers + breakdown.teams;
     const badges: string[] = [];
-    if (u.resources.length >= 3) badges.push("📚 Knowledge Sharer");
-    if (upvotes >= 5) badges.push("💡 Problem Solver");
-    if (u.ledTeams.length >= 1) badges.push("🏆 Community Builder");
-    if (u.teamMemberships.length >= 2) badges.push("🤝 Great Collaborator");
+    if (u.resources.length >= 3) badges.push("Knowledge Sharer");
+    if (upvotes >= 5) badges.push("Problem Solver");
+    if (u.ledTeams.length >= 1) badges.push("Community Builder");
+    if (u.teamMemberships.length >= 2) badges.push("Great Collaborator");
     return { user: tinyUser(u), department: u.department, points, breakdown, badges };
   });
   res.json(rows.filter((r) => r.points > 0).sort((a, b) => b.points - a.points).slice(0, 20));

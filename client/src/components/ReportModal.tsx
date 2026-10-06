@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { api } from "../lib/api.js";
-import { AlertTriangle, ShieldAlert, X } from "lucide-react";
+import { AlertTriangle, ShieldAlert, X, Check } from "lucide-react";
 
 interface ReportModalProps {
   targetUserId?: string;
@@ -87,8 +87,8 @@ export const ReportModal: React.FC<ReportModalProps> = ({
 
         {submitted ? (
           <div className="p-6 text-center space-y-3">
-            <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl">
-              ✓
+            <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+              <Check className="w-6 h-6 text-emerald-600" />
             </div>
             <h4 className="font-bold text-slate-800 text-base">Report Submitted</h4>
             <p className="text-xs text-slate-600 leading-relaxed">

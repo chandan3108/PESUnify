@@ -1,12 +1,12 @@
-# CampusConnect 🎓
+# PESUnify
 > **Verified Campus Community Network & Intent-Driven Collaboration Platform**  
 > *Developed for PES University CIE Project Presentation*
 
-CampusConnect is a privacy-first, student-ID-verified campus networking platform designed around **intent-based connections** — helping university students find the right collaborators, hackathon teammates, study partners, communities, events, and academic resources without turning into an algorithmic dopamine trap or an Instagram clone.
+PESUnify is a privacy-first, student-ID-verified campus networking platform designed around **intent-based connections** — helping university students find the right collaborators, hackathon teammates, study partners, communities, events, and academic resources without turning into an algorithmic dopamine trap or an Instagram clone.
 
 ---
 
-## ⚡ Quick Start (One Command)
+## Quick Start (One Command)
 
 Everything runs locally without external dependencies or cloud databases.
 
@@ -32,7 +32,7 @@ npm test
 
 ---
 
-## 🎭 Preset Demo Personas (Password for all: `demo1234`)
+## Preset Demo Personas (Password for all: `demo1234`)
 
 | Role / Persona | Email | Purpose in CIE Presentation |
 |---|---|---|
@@ -46,11 +46,11 @@ npm test
 
 ---
 
-## 🚀 Live Demo Script for Evaluators (8 Minutes)
+## Live Demo Script for Evaluators (8 Minutes)
 
 1. **Verification & Smart Onboarding (1:00)**
-   - Sign in as **Chandu** (`chandu@pesu.pes.edu`). Show that the public profile displays **✓ Verified PES Student**, while the internal SRN is hashed via SHA-256 and never publicly exposed.
-   - Show the 3-step chip onboarding: Interests → Skills → What are you looking for?
+   - Sign in as **Chandu** (`chandu@pesu.pes.edu`). Show that the public profile displays **Verified PES Student**, while the internal SRN is hashed via SHA-256 and never publicly exposed.
+   - Show the 3-step chip onboarding: Interests -> Skills -> What are you looking for?
 
 2. **Explainable Match Scoring (1:30)**
    - On the Dashboard, show Aarav Sharma with **84% Match**.
@@ -58,7 +58,7 @@ npm test
 
 3. **Controlled Connection Requests & Anti-Creep Safeguards (2:30)**
    - Send connection to Aarav. Evaluators see that a **reason** is mandatory (*Hackathon Teammate*) along with an optional intro note.
-   - Show that personal contact handles (Discord, Instagram, LinkedIn) are **locked 🔒** until mutual acceptance.
+   - Show that personal contact handles (Discord, Instagram, LinkedIn) are locked until mutual acceptance.
 
 4. **Real-Time Live Chat via Socket.IO (3:30)**
    - Switch to Window R (or incognito) as **Aarav**.
@@ -82,16 +82,16 @@ npm test
 
 7. **Academic Resource Sharing & Self-Cleaning Flags (6:45)**
    - Visit `/resources`.
-   - Browse CSE Sem 3 → Operating Systems → CPU Scheduling Notes.
-   - Show community quality ratings ⭐ and self-cleaning flags (*Outdated Syllabus*, *Incorrect Math*).
+   - Browse CSE Sem 3 -> Operating Systems -> CPU Scheduling Notes.
+   - Show community quality ratings and self-cleaning flags (*Outdated Syllabus*, *Incorrect Math*).
 
 8. **Safety Escalation & Moderator Dashboard (7:30)**
    - Report a spam message or switch to **Campus Admin** (`admin@pesu.pes.edu`).
-   - Open `/admin` console. Show open reports queue, reported post context, and execute the **Progressive Disciplinary Escalation Ladder** (Warning → 24h Restriction → 7-Day Suspension → Permanent Ban).
+   - Open `/admin` console. Show open reports queue, reported post context, and execute the **Progressive Disciplinary Escalation Ladder** (Warning -> 24h Restriction -> 7-Day Suspension -> Permanent Ban).
 
 ---
 
-## 🏛️ System Architecture
+## System Architecture
 
 ```text
 React 18 + Tailwind CSS + Lucide
@@ -113,7 +113,7 @@ Prisma ORM + SQLite (Zero Setup)
 
 ---
 
-## 🧪 Testing
+## Testing
 
 Run automated engine tests covering similarity formulas, team complementary fitting, semantic parsing, and escalation logic:
 ```bash

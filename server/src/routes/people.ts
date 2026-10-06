@@ -12,28 +12,127 @@ const r = Router();
 r.use(requireAuth);
 
 // ---------- Profile ----------
+// ---------- Profile ----------
+const InterestItem = z.union([
+  z.string().transform((name) => ({ name, level: 1, audience: "EVERYONE", audienceYears: [] as string[], audienceSameDept: false })),
+  z.object({
+    name: z.string(),
+    level: z.number().int().min(1).max(3).default(1),
+    audience: z.enum(["EVERYONE", "CONNECTIONS", "SAME_YEAR", "SPECIFIC_YEARS", "SAME_DEPT", "CUSTOM", "ONLY_ME"]).default("EVERYONE"),
+    audienceYears: z.array(z.string()).default([]),
+    audienceSameDept: z.boolean().default(false),
+  }),
+]);
+
+const SkillItem = z.union([
+  z.object({ name: z.string(), level: z.number().int().min(1).max(3) }).transform((s) => ({ ...s, audience: "EVERYONE", audienceYears: [] as string[], audienceSameDept: false })),
+  z.object({
+    name: z.string(),
+    level: z.number().int().min(1).max(3).default(1),
+    audience: z.enum(["EVERYONE", "CONNECTIONS", "SAME_YEAR", "SPECIFIC_YEARS", "SAME_DEPT", "CUSTOM", "ONLY_ME"]).default("EVERYONE"),
+    audienceYears: z.array(z.string()).default([]),
+    audienceSameDept: z.boolean().default(false),
+  }),
+]);
+
 const ProfileBody = z.object({
+  name: z.string().min(2).max(60).optional(),
+  username: z.string().min(3).max(24).regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores").optional().nullable(),
+  namePrivacy: z.enum(["REAL_NAME", "USERNAME", "CONNECTIONS_ONLY"]).optional(),
   bio: z.string().max(280).optional(),
-  interests: z.array(z.string()).max(15),
-  skills: z.array(z.object({ name: z.string(), level: z.number().int().min(1).max(3) })).max(15),
-  lookingFor: z.array(z.string()).max(9),
+  avatarColor: z.string().max(30).optional(),
+  interests: z.array(InterestItem).max(30),
+  skills: z.array(SkillItem).max(30),
+  lookingFor: z.array(z.string()).max(12),
 });
 
 r.put("/me/profile", h(async (req, res) => {
   const b = ProfileBody.parse(req.body);
   const uid = req.user!.id;
-  const tags = await prisma.tag.findMany({ where: { name: { in: [...b.interests, ...b.skills.map((s) => s.name)] } } });
-  const byName = (name: string, kind: string) => tags.find((t) => t.name === name && t.kind === kind);
+  const allNames = [...b.interests.map((i) => i.name.trim()), ...b.skills.map((s) => s.name.trim())];
+  let tags = await prisma.tag.findMany({ where: { name: { in: allNames } } });
+
+  // Auto-create any custom tags that don't exist yet
+  for (const item of b.interests) {
+    const trimmed = item.name.trim();
+    if (!tags.some((t) => t.name.toLowerCase() === trimmed.toLowerCase() && t.kind === "INTEREST")) {
+      const created = await prisma.tag.create({
+        data: { name: trimmed, kind: "INTEREST" },
+      });
+      tags.push(created);
+    }
+  }
+
+  for (const item of b.skills) {
+    const trimmed = item.name.trim();
+    if (!tags.some((t) => t.name.toLowerCase() === trimmed.toLowerCase() && t.kind === "SKILL")) {
+      const created = await prisma.tag.create({
+        data: { name: trimmed, kind: "SKILL" },
+      });
+      tags.push(created);
+    }
+  }
+
+  const byName = (name: string, kind: string) =>
+    tags.find((t) => t.name.toLowerCase() === name.trim().toLowerCase() && t.kind === kind);
+
+  let usernameToSet: string | null | undefined = undefined;
+  if (b.username !== undefined) {
+    if (b.username) {
+      const clean = b.username.toLowerCase().replace(/^@/, "");
+      const existing = await prisma.user.findFirst({
+        where: { username: clean, id: { not: uid } },
+      });
+      if (existing) {
+        throw new HttpError(400, "Username is already claimed by another student");
+      }
+      usernameToSet = clean;
+    } else {
+      usernameToSet = null;
+    }
+  }
+
   await prisma.$transaction([
     prisma.userInterest.deleteMany({ where: { userId: uid } }),
     prisma.userSkill.deleteMany({ where: { userId: uid } }),
     prisma.userInterest.createMany({
-      data: b.interests.map((n) => byName(n, "INTEREST")).filter(Boolean).map((t) => ({ userId: uid, tagId: t!.id })),
+      data: b.interests
+        .map((i) => ({ i, t: byName(i.name, "INTEREST") }))
+        .filter((x) => x.t)
+        .map(({ i, t }) => ({
+          userId: uid,
+          tagId: t!.id,
+          level: i.level,
+          audience: i.audience,
+          audienceYears: JSON.stringify(i.audienceYears),
+          audienceSameDept: i.audienceSameDept ?? false,
+        })),
     }),
     prisma.userSkill.createMany({
-      data: b.skills.map((s) => ({ s, t: byName(s.name, "SKILL") })).filter((x) => x.t).map(({ s, t }) => ({ userId: uid, tagId: t!.id, level: s.level })),
+      data: b.skills
+        .map((s) => ({ s, t: byName(s.name, "SKILL") }))
+        .filter((x) => x.t)
+        .map(({ s, t }) => ({
+          userId: uid,
+          tagId: t!.id,
+          level: s.level,
+          audience: s.audience,
+          audienceYears: JSON.stringify(s.audienceYears),
+          audienceSameDept: s.audienceSameDept ?? false,
+        })),
     }),
-    prisma.user.update({ where: { id: uid }, data: { bio: b.bio, lookingFor: JSON.stringify(b.lookingFor), onboarded: true } }),
+    prisma.user.update({
+      where: { id: uid },
+      data: {
+        ...(b.name ? { name: b.name } : {}),
+        ...(usernameToSet !== undefined ? { username: usernameToSet } : {}),
+        ...(b.namePrivacy ? { namePrivacy: b.namePrivacy } : {}),
+        ...(b.avatarColor ? { avatarColor: b.avatarColor } : {}),
+        bio: b.bio,
+        lookingFor: JSON.stringify(b.lookingFor),
+        onboarded: true,
+      },
+    }),
   ]);
   res.json({ ok: true });
 }));
@@ -64,11 +163,13 @@ r.get("/users/:id", h(async (req, res) => {
 
   const profile = await publicProfile(viewer, target);
   const me = await loadFullUser(viewer.id);
-  const match = viewer.id !== target.id ? matchScore(toMatchProfile(me), toMatchProfile(target)) : null;
   const conn = await prisma.connection.findFirst({
     where: { OR: [{ fromId: viewer.id, toId: target.id }, { fromId: target.id, toId: viewer.id }] },
     orderBy: { createdAt: "desc" },
   });
+  const connected = conn?.status === "ACCEPTED";
+  const match = viewer.id !== target.id ? matchScore(toMatchProfile(me), toMatchProfile(target, me, connected)) : null;
+
   let connection: string = "NONE";
   if (conn?.status === "ACCEPTED") connection = "CONNECTED";
   else if (conn?.status === "PENDING") connection = conn.fromId === viewer.id ? "PENDING_OUT" : "PENDING_IN";
@@ -92,12 +193,17 @@ r.get("/users/:id", h(async (req, res) => {
 // ---------- Discovery ----------
 r.get("/discover/matches", h(async (req, res) => {
   const limit = Number(req.query.limit ?? 12);
-  const me = toMatchProfile(await loadFullUser(req.user!.id));
+  const fullMe = await loadFullUser(req.user!.id);
+  const me = toMatchProfile(fullMe);
   const pool = await candidatePool(req.user!, { excludeConnected: true });
   const pending = await prisma.connection.findMany({ where: { fromId: req.user!.id, status: { in: ["PENDING", "IGNORED"] } } });
   const pendingIds = new Set(pending.map((p) => p.toId));
   const results = pool
-    .map((u) => ({ user: toCard(u), ...matchScore(me, toMatchProfile(u)), requested: pendingIds.has(u.id) }))
+    .map((u) => ({
+      user: toCard(u, req.user!, false),
+      ...matchScore(me, toMatchProfile(u, fullMe, false)),
+      requested: pendingIds.has(u.id),
+    }))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
   res.json(results);
@@ -105,18 +211,25 @@ r.get("/discover/matches", h(async (req, res) => {
 
 r.get("/discover/people", h(async (req, res) => {
   const { interest, skill, lookingFor, q } = req.query as Record<string, string | undefined>;
-  const me = toMatchProfile(await loadFullUser(req.user!.id));
+  const fullMe = await loadFullUser(req.user!.id);
+  const me = toMatchProfile(fullMe);
   const pool = await candidatePool(req.user!);
   const results = pool
     .filter((u) => {
-      const p = toMatchProfile(u);
+      const p = toMatchProfile(u, fullMe, false);
       if (interest && !p.interests.includes(interest)) return false;
       if (skill && !p.skills.includes(skill)) return false;
       if (lookingFor && !p.lookingFor.includes(lookingFor)) return false;
-      if (q && !u.name.toLowerCase().includes(q.toLowerCase())) return false;
+      if (q) {
+        const query = q.toLowerCase();
+        const matchesName = u.name.toLowerCase().includes(query);
+        const matchesInterest = p.interests.some((i) => i.toLowerCase().includes(query));
+        const matchesSkill = p.skills.some((s) => s.toLowerCase().includes(query));
+        if (!matchesName && !matchesInterest && !matchesSkill) return false;
+      }
       return true;
     })
-    .map((u) => ({ user: toCard(u), ...matchScore(me, toMatchProfile(u)) }))
+    .map((u) => ({ user: toCard(u, req.user!, false), ...matchScore(me, toMatchProfile(u, fullMe, false)) }))
     .sort((a, b) => b.score - a.score);
   res.json(results);
 }));
@@ -149,7 +262,7 @@ r.post("/discover/find", h(async (req, res) => {
       .map(({ u, m }) => ({ user: toCard(u), fit: m.score, matchedSkills: [], reasons: m.reasons }));
   }
 
-  // Group people by the needed skill they bring (e.g. "🎨 4 artists")
+  // Group people by the needed skill they bring (e.g. "4 artists")
   const groups: Record<string, number> = {};
   for (const s of parsed.need) groups[s] = pool.filter((u) => u.skills.some((k) => k.tag.name === s)).length;
 
@@ -240,11 +353,20 @@ r.get("/dashboard", h(async (req, res) => {
     .slice(0, 3);
 
   const events = (await prisma.event.findMany({
-    where: { startsAt: { gte: new Date(Date.now() - 3600_000) } }, orderBy: { startsAt: "asc" },
-    include: { hostCommunity: true, _count: { select: { participants: true } } },
+    where: {
+      startsAt: { gte: new Date(Date.now() - 3600_000) },
+      clubId: { not: null },
+      kind: { in: ["OFFICIAL", "RECRUITMENT", "HACKATHON", "CAMPUS"] },
+      status: "APPROVED",
+    },
+    orderBy: { startsAt: "asc" },
+    include: {
+      club: { select: { id: true, name: true, slug: true, logoUrl: true, accentColor: true } },
+      hostCommunity: true,
+      _count: { select: { participants: true } },
+    },
   }))
     .map((e) => ({ ...e, tags: parseJson<string[]>(e.tags, []) }))
-    .filter((e) => e.tags.some((t) => me.interests.includes(t)) || e.isHackathon)
     .slice(0, 3);
 
   const resources = await prisma.resource.findMany({

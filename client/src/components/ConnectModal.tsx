@@ -1,32 +1,48 @@
 import React, { useState } from "react";
 import { api } from "../lib/api.js";
-import { Send, Shield, X, AlertCircle } from "lucide-react";
+import {
+  Send,
+  Shield,
+  X,
+  AlertCircle,
+  Target,
+  Trophy,
+  Wrench,
+  BookOpen,
+  Calendar,
+  Gamepad2,
+  MessageSquare,
+} from "lucide-react";
 
 interface ConnectModalProps {
   userId: string;
   userName: string;
+  defaultReason?: string;
+  defaultMessage?: string;
   onClose: () => void;
   onSuccess: () => void;
 }
 
 const REASONS = [
-  { key: "SHARED_INTEREST", label: "Shared Interest", emoji: "🎯" },
-  { key: "HACKATHON", label: "Hackathon Teammate", emoji: "🏆" },
-  { key: "PROJECT", label: "Project Collaboration", emoji: "🛠️" },
-  { key: "STUDY", label: "Study Partner", emoji: "📚" },
-  { key: "EVENT", label: "Attend Event Together", emoji: "📅" },
-  { key: "HOBBY", label: "Hobby / Gaming / Sports", emoji: "🎮" },
-  { key: "OTHER", label: "Other", emoji: "💬" },
+  { key: "SHARED_INTEREST", label: "Shared Interest", icon: Target },
+  { key: "HACKATHON", label: "Hackathon Teammate", icon: Trophy },
+  { key: "PROJECT", label: "Project Collaboration", icon: Wrench },
+  { key: "STUDY", label: "Study Partner", icon: BookOpen },
+  { key: "EVENT", label: "Attend Event Together", icon: Calendar },
+  { key: "HOBBY", label: "Hobby / Gaming / Sports", icon: Gamepad2 },
+  { key: "OTHER", label: "Other", icon: MessageSquare },
 ];
 
 export const ConnectModal: React.FC<ConnectModalProps> = ({
   userId,
   userName,
+  defaultReason,
+  defaultMessage,
   onClose,
   onSuccess,
 }) => {
-  const [reason, setReason] = useState("SHARED_INTEREST");
-  const [message, setMessage] = useState("");
+  const [reason, setReason] = useState(defaultReason || "SHARED_INTEREST");
+  const [message, setMessage] = useState(defaultMessage || "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,7 +76,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
           <div>
             <h3 className="font-bold text-slate-900 text-base">Connect with {userName}</h3>
             <p className="text-xs text-slate-500">
-              CampusConnect requires a purpose for every connection to protect student privacy.
+              PESUnify requires a purpose for every connection to protect student privacy.
             </p>
           </div>
           <button
@@ -96,7 +112,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
                       : "border-slate-200 hover:border-slate-300 text-slate-700"
                   }`}
                 >
-                  <span className="text-base">{r.emoji}</span>
+                  <r.icon className="w-4 h-4 flex-shrink-0" />
                   <span className="truncate">{r.label}</span>
                 </button>
               ))}

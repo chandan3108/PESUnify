@@ -198,7 +198,7 @@ export const Settings: React.FC = () => {
             <div>
               <h2 className="text-sm font-bold text-slate-900">Protected External Contact Handles</h2>
               <p className="text-[11px] text-slate-500">
-                These links are locked 🔒 on your public profile and revealed <strong>strictly to accepted connections</strong>.
+                These links are private on your public profile and revealed <strong>strictly to accepted connections</strong>.
               </p>
             </div>
           </div>

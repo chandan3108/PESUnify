@@ -1,4 +1,4 @@
-// CampusConnect data model (SQLite for demo; switch provider to "postgresql" for prod)
+// PESUnify data model (SQLite for demo; switch provider to "postgresql" for prod)
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,6 +14,8 @@ model User {
   srnHash      String   @unique // SHA-256(SRN + pepper) — raw SRN is never stored
   passwordHash String
   name         String
+  username     String?  @unique
+  namePrivacy  String   @default("REAL_NAME") // REAL_NAME | USERNAME | CONNECTIONS_ONLY
   department   String
   semester     Int
   campus       String // RR | EC
@@ -32,28 +34,37 @@ model User {
   lookingFor   String   @default("[]") // JSON array of goal keys
   createdAt    DateTime @default(now())
 
-  interests        UserInterest[]
-  skills           UserSkill[]
-  sentRequests     Connection[]       @relation("ConnFrom")
-  receivedRequests Connection[]       @relation("ConnTo")
-  blocking         Block[]            @relation("Blocker")
-  blockedBy        Block[]            @relation("Blocked")
-  memberships      CommunityMember[]
-  posts            Post[]
-  comments         Comment[]
-  eventRsvps       EventParticipant[]
-  ledTeams         Team[]             @relation("TeamLeader")
-  teamMemberships  TeamMember[]
-  teamRequests     TeamRequest[]
-  resources        Resource[]
-  ratings          ResourceRating[]
-  chatMemberships  ChatMember[]
-  messages         Message[]
-  notifications    Notification[]
-  reportsFiled     Report[]           @relation("Reporter")
-  reportsAgainst   Report[]           @relation("ReportTarget")
-  modActions       ModerationAction[] @relation("ModTarget")
-  modPerformed     ModerationAction[] @relation("Moderator")
+  interests          UserInterest[]
+  skills             UserSkill[]
+  showcaseItems      ShowcaseItem[]
+  sentRequests       Connection[]       @relation("ConnFrom")
+  receivedRequests   Connection[]       @relation("ConnTo")
+  blocking           Block[]            @relation("Blocker")
+  blockedBy          Block[]            @relation("Blocked")
+  memberships        CommunityMember[]
+  createdCommunities Community[]        @relation("CommunityCreator")
+  joinRequests       JoinRequest[]      @relation("UserJoinRequests")
+  clubMemberships    ClubMember[]
+  followedClubs      ClubFollower[]
+  applications       Application[]
+  posts              Post[]
+  comments           Comment[]
+  votes              Vote[]
+  eventRsvps         EventParticipant[]
+  createdEvents      Event[]            @relation("EventCreator")
+  reviewedEvents     Event[]            @relation("EventReviewer")
+  ledTeams           Team[]             @relation("TeamLeader")
+  teamMemberships    TeamMember[]
+  teamRequests       TeamRequest[]
+  resources          Resource[]
+  ratings            ResourceRating[]
+  chatMemberships    ChatMember[]
+  messages           Message[]
+  notifications      Notification[]
+  reportsFiled       Report[]           @relation("Reporter")
+  reportsAgainst     Report[]           @relation("ReportTarget")
+  modActions         ModerationAction[] @relation("ModTarget")
+  modPerformed       ModerationAction[] @relation("Moderator")
 }
 
 model OtpCode {
@@ -65,31 +76,58 @@ model OtpCode {
 }
 
 model Tag {
-  id        String         @id @default(cuid())
-  name      String         @unique
-  kind      String // INTEREST | SKILL
-  emoji     String         @default("")
-  users     UserInterest[]
-  skilled   UserSkill[]
+  id       String         @id @default(cuid())
+  name     String         @unique
+  kind     String // INTEREST | SKILL
+  icon     String         @default("tag")
+  emoji    String         @default("")
+  users    UserInterest[]
+  skilled  UserSkill[]
 }
 
 model UserInterest {
-  userId String
-  tagId  String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  userId           String
+  tagId            String
+  level            Int      @default(1) // 1 Curious, 2 Active, 3 Devoted
+  audience         String   @default("EVERYONE") // EVERYONE | CONNECTIONS | CUSTOM | ONLY_ME
+  audienceYears    String   @default("[]") // JSON array e.g. ["3", "4"]
+  audienceSameDept Boolean  @default(false)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag              Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([userId, tagId])
 }
 
 model UserSkill {
-  userId String
-  tagId  String
-  level  Int    @default(2) // 1 beginner, 2 intermediate, 3 advanced
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  userId           String
+  tagId            String
+  level            Int      @default(2) // 1 beginner, 2 intermediate, 3 advanced
+  audience         String   @default("EVERYONE") // EVERYONE | CONNECTIONS | CUSTOM | ONLY_ME
+  audienceYears    String   @default("[]")
+  audienceSameDept Boolean  @default(false)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag              Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([userId, tagId])
+}
+
+model ShowcaseItem {
+  id          String    @id @default(cuid())
+  userId      String
+  title       String
+  category    String // ANIMATION | VIDEO | DESIGN | ILLUSTRATION | PHOTOGRAPHY | CODE | MUSIC | WRITING | EVENT_ORGANISED | OTHER
+  description String
+  role        String?
+  skills      String    @default("[]") // JSON array of skill strings
+  mediaUrl    String?
+  mediaType   String? // image | gif | video | pdf
+  externalUrl String? // YouTube, Behance, GitHub, Drive
+  date        DateTime?
+  visibility  String    @default("EVERYONE") // EVERYONE | CONNECTIONS | RECRUITERS | ONLY_ME
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Connection {
@@ -117,30 +155,225 @@ model Block {
 }
 
 model Community {
-  id          String            @id @default(cuid())
-  name        String
-  slug        String            @unique
-  emoji       String
-  description String
-  tags        String            @default("[]") // JSON array of tag names
-  members     CommunityMember[]
-  posts       Post[]
-  events      Event[]
-  resources   Resource[]
+  id           String            @id @default(cuid())
+  name         String
+  slug         String            @unique
+  description  String
+  visibility   String            @default("PUBLIC") // PUBLIC | PRIVATE | HIDDEN
+  coverUrl     String?
+  coverType    String            @default("image") // image | gif | video
+  accentColor  String            @default("#4f46e5")
+  cardStyle    String            @default("banner") // classic | banner | glass | gradient
+  iconName     String            @default("users") // outline icon key
+  emoji        String            @default("")
+  tags         String            @default("[]") // JSON array of tag names
+  rules        String            @default("[]") // JSON array of string rules
+  joinQuestion String?           // Question prompt when requesting to join
+  createdById  String?
+  isOfficial   Boolean           @default(false)
+  createdAt    DateTime          @default(now())
+
+  creator      User?             @relation("CommunityCreator", fields: [createdById], references: [id])
+  members      CommunityMember[]
+  joinRequests JoinRequest[]
+  posts        Post[]
+  events       Event[]
+  resources    Resource[]
 }
 
 model CommunityMember {
   userId      String
   communityId String
-  role        String    @default("MEMBER")
+  role        String    @default("MEMBER") // OWNER | MOD | MEMBER
+  level       Int       @default(2) // 1 Curious, 2 Active, 3 Devoted
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
 
   @@id([userId, communityId])
 }
 
+model JoinRequest {
+  id           String    @id @default(cuid())
+  communityId  String
+  userId       String
+  answer       String?
+  level        Int       @default(1)
+  status       String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewedById String?
+  createdAt    DateTime  @default(now())
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user      User      @relation("UserJoinRequests", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([communityId, userId])
+}
+
+model Club {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  tagline     String
+  description String
+  logoUrl     String?
+  coverUrl    String?
+  accentColor String   @default("#4f46e5")
+  category    String // TECH | CULTURAL | SPORTS | SOCIAL | LITERARY | ENTREPRENEURSHIP
+  campus      String // RR | EC | ALL
+  verified    Boolean  @default(true)
+  proofUrls   String   @default("[]") // JSON array of document/letter URLs
+  facultyName String?
+  facultyEmail String?
+  instagram   String?
+  website     String?
+  recruiting  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  members    ClubMember[]
+  domains    ClubDomain[]
+  drives     RecruitmentDrive[]
+  events     Event[]
+  followers  ClubFollower[]
+  highlights ClubHighlight[]
+}
+
+model ClubFollower {
+  clubId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  club Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([clubId, userId])
+}
+
+model ClubHighlight {
+  id          String    @id @default(cuid())
+  clubId      String
+  title       String
+  description String
+  category    String    @default("PAST_EVENT") // PAST_EVENT | ACHIEVEMENT | WORKSHOP | MEDIA
+  mediaUrl    String?
+  externalUrl String?
+  date        DateTime?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  club Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
+}
+
+model ClubMember {
+  clubId    String
+  userId    String
+  role      String // PRESIDENT | VICE_PRESIDENT | SECRETARY | DOMAIN_HEAD | CORE | MEMBER
+  domainId  String?
+  title     String? // custom display title e.g. "Head of Design"
+  since     DateTime    @default(now())
+  canManage Boolean     @default(false) // can create drives, review applications, create events
+
+  club   Club        @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domain ClubDomain? @relation(fields: [domainId], references: [id])
+
+  @@id([clubId, userId])
+}
+
+model ClubDomain {
+  id          String   @id @default(cuid())
+  clubId      String
+  name        String // Events & Logistics | Operations | PR & Communications | Design | Technical ...
+  description String
+  icon        String   @default("box")
+
+  club         Club          @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  work         DomainWork[]
+  members      ClubMember[]
+  driveDomains DriveDomain[]
+}
+
+model DomainWork {
+  id          String    @id @default(cuid())
+  domainId    String
+  title       String
+  description String
+  mediaUrl    String?
+  mediaType   String? // image | gif | video | pdf
+  externalUrl String?
+  date        DateTime?
+  createdAt   DateTime  @default(now())
+
+  domain ClubDomain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+}
+
+model RecruitmentDrive {
+  id            String   @id @default(cuid())
+  clubId        String
+  eventId       String?  @unique
+  title         String
+  description   String
+  opensAt       DateTime
+  closesAt      DateTime
+  eligibility   String // e.g. "1st & 2nd years, all branches"
+  eligibleYears String   @default("[]") // JSON e.g. ["1", "2"]
+  status        String   @default("OPEN") // DRAFT | OPEN | CLOSED | RESULTS_OUT
+  createdAt     DateTime @default(now())
+
+  club         Club          @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  event        Event?        @relation(fields: [eventId], references: [id])
+  domains      DriveDomain[]
+  applications Application[]
+}
+
+model DriveDomain {
+  id           String  @id @default(cuid())
+  driveId      String
+  domainId     String
+  seats        Int?
+  requirements String
+  formUrl      String? // external Google Form link
+  questions    String  @default("[]") // JSON array of in-app questions
+
+  drive        RecruitmentDrive @relation(fields: [driveId], references: [id], onDelete: Cascade)
+  domain       ClubDomain       @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  applications Application[]
+}
+
+model Application {
+  id                    String   @id @default(cuid())
+  driveId               String
+  driveDomainId         String
+  userId                String
+  answers               String   @default("{}") // JSON response to questions
+  showcaseIds           String   @default("[]") // JSON IDs of portfolio items
+  externalFormSubmitted Boolean  @default(false)
+  status                String   @default("APPLIED") // APPLIED | SHORTLISTED | INTERVIEW | SELECTED | REJECTED | WITHDRAWN
+  reviewerNote          String?
+  createdAt             DateTime @default(now())
+
+  drive       RecruitmentDrive @relation(fields: [driveId], references: [id], onDelete: Cascade)
+  driveDomain DriveDomain      @relation(fields: [driveDomainId], references: [id], onDelete: Cascade)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interview   Interview?
+
+  @@unique([driveId, driveDomainId, userId])
+}
+
+model Interview {
+  id            String   @id @default(cuid())
+  applicationId String   @unique
+  startsAt      DateTime
+  durationMin   Int      @default(15)
+  mode          String   @default("ONLINE") // ONLINE | IN_PERSON
+  meetingUrl    String? // Google Meet / Zoom link
+  location      String? // Room or on-campus venue
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
 model Post {
-  id          String     @id @default(cuid())
+  id          String   @id @default(cuid())
   authorId    String
   communityId String?
   eventId     String?
@@ -148,51 +381,121 @@ model Post {
   intent      String?
   title       String
   body        String
-  tags        String     @default("[]")
-  anonymous   Boolean    @default(false)
-  removed     Boolean    @default(false)
-  createdAt   DateTime   @default(now())
-  author      User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  community   Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
-  event       Event?     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  flair       String?
+  tags        String   @default("[]")
+  score       Int      @default(0) // upvotes - downvotes
+  pinned      Boolean  @default(false)
+  locked      Boolean  @default(false)
+  anonymous   Boolean  @default(false)
+  removed     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  author      User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  community   Community?  @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  event       Event?      @relation(fields: [eventId], references: [id], onDelete: Cascade)
   comments    Comment[]
+  attachments Attachment[]
+  votes       Vote[]
 }
 
 model Comment {
   id        String   @id @default(cuid())
   postId    String
   authorId  String
+  parentId  String? // for nested Reddit-style threading
   body      String
   upvotes   Int      @default(0)
+  score     Int      @default(0)
   createdAt DateTime @default(now())
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  post        Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author      User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent      Comment?     @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies     Comment[]    @relation("CommentReplies")
+  attachments Attachment[]
+  votes       Vote[]
+}
+
+model Vote {
+  userId     String
+  targetType String // POST | COMMENT
+  targetId   String
+  value      Int // 1 | -1
+  postId     String?
+  commentId  String?
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, targetType, targetId])
 }
 
 model Event {
-  id              String             @id @default(cuid())
-  title           String
-  description     String
-  startsAt        DateTime
-  location        String
-  hostCommunityId String?
-  isHackathon     Boolean            @default(false)
-  tags            String             @default("[]")
-  capacity        Int?
-  hostCommunity   Community?         @relation(fields: [hostCommunityId], references: [id])
-  participants    EventParticipant[]
-  posts           Post[]
-  teams           Team[]
+  id               String   @id @default(cuid())
+  title            String
+  description      String
+  kind             String   @default("CAMPUS") // CAMPUS | OFFICIAL | RECRUITMENT | MEETUP | HACKATHON
+  status           String   @default("APPROVED") // DRAFT | PENDING | APPROVED | REJECTED
+  startsAt         DateTime
+  location         String
+  hostCommunityId  String?
+  clubId           String?
+  createdById      String?
+  posterUrl        String?
+  registrationUrl  String?
+  registrationMode String   @default("NONE") // NONE | EXTERNAL | IN_APP
+  proofUrls        String   @default("[]") // JSON proof attachments for mod approval
+  reviewNote       String?
+  reviewedById     String?
+  isHackathon      Boolean  @default(false)
+  tags             String   @default("[]")
+  capacity         Int?
+  visibility       String   @default("CAMPUS") // CAMPUS | COMMUNITY
+  createdAt        DateTime @default(now())
+
+  hostCommunity Community?         @relation(fields: [hostCommunityId], references: [id])
+  club          Club?              @relation(fields: [clubId], references: [id])
+  creator       User?              @relation("EventCreator", fields: [createdById], references: [id])
+  reviewer      User?              @relation("EventReviewer", fields: [reviewedById], references: [id])
+  drive         RecruitmentDrive?
+  participants  EventParticipant[]
+  posts         Post[]
+  teams         Team[]
 }
 
 model EventParticipant {
-  userId  String
-  eventId String
-  status  String // INTERESTED | GOING
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId            String
+  eventId           String
+  status            String // INTERESTED | GOING
+  visibility        String  @default("PUBLIC") // PUBLIC | CONNECTIONS | HIDDEN
+  lookingForCompany Boolean @default(false) // Matching option for attending together
+  lookingForTeam    Boolean @default(false) // Free agent flag for hackathons
+  teamRole          String? // e.g. "Frontend", "ML Engineer", "UI/UX Designer"
+  teamBio           String? // Pitch / bio note for team leaders
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@id([userId, eventId])
+}
+
+model Attachment {
+  id         String   @id @default(cuid())
+  ownerType  String // POST | COMMENT | EVENT | WORK
+  ownerId    String
+  postId     String?
+  commentId  String?
+  url        String
+  name       String
+  mime       String
+  size       Int
+  kind       String // image | gif | video | file
+  uploaderId String
+  createdAt  DateTime @default(now())
+
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
 }
 
 model Team {

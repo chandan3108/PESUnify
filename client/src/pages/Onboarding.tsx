@@ -82,6 +82,9 @@ export const Onboarding: React.FC = () => {
       <div className="max-w-2xl w-full mx-auto">
         {/* Progress header */}
         <div className="mb-8 text-center">
+          <div className="flex justify-center mb-3">
+            <img src="/pesunify-icon.png" alt="PESUnify" className="w-12 h-12 object-contain drop-shadow-md" />
+          </div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-950 text-indigo-300 text-xs font-bold border border-indigo-800 mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             Smart Profile Setup (Step {step} of 3)
@@ -92,7 +95,7 @@ export const Onboarding: React.FC = () => {
             {step === 3 && "What are you looking for right now?"}
           </h2>
           <p className="text-sm text-slate-400 mt-1 max-w-md mx-auto">
-            CampusConnect uses your selections to find complementary teammates and peers without awkward cold DMs.
+            PESUnify uses your selections to find complementary teammates and peers without awkward cold DMs.
           </p>
 
           {/* Stepper Dots */}
@@ -265,7 +268,7 @@ export const Onboarding: React.FC = () => {
                   className="px-8 py-3 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 disabled:opacity-50 text-white font-extrabold rounded-xl shadow-xl shadow-indigo-600/30 flex items-center gap-2 text-xs transition-all"
                 >
                   <Compass className="w-4 h-4" />
-                  <span>{saving ? "Saving..." : "Launch CampusConnect"}</span>
+                  <span>{saving ? "Saving..." : "Launch PESUnify"}</span>
                 </button>
               </div>
             </div>

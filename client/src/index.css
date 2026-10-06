@@ -2,10 +2,197 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------- */
+/* Theme Gradients & CSS Variables                     */
+/* ---------------------------------------------------- */
+
+:root,
+[data-theme="blue"] {
+  --gradient-bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 30%, #e0e7ff 70%, #ede9fe 100%);
+  --theme-accent: #3b82f6;
+  --theme-accent-light: #eff6ff;
+  --theme-ring: rgba(59, 130, 246, 0.3);
+}
+
+[data-theme="green"] {
+  --gradient-bg: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 30%, #ccfbf1 70%, #d1fae5 100%);
+  --theme-accent: #10b981;
+  --theme-accent-light: #ecfdf5;
+  --theme-ring: rgba(16, 185, 129, 0.3);
+}
+
+[data-theme="sunset"] {
+  --gradient-bg: linear-gradient(135deg, #fff7ed 0%, #ffedd5 30%, #fee2e2 65%, #fef2f2 100%);
+  --theme-accent: #f97316;
+  --theme-accent-light: #fff7ed;
+  --theme-ring: rgba(249, 115, 22, 0.3);
+}
+
+[data-theme="pink"] {
+  --gradient-bg: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 30%, #fae8ff 70%, #f3e8ff 100%);
+  --theme-accent: #ec4899;
+  --theme-accent-light: #fdf2f8;
+  --theme-ring: rgba(236, 72, 153, 0.3);
+}
+
+/* Dark mode variations with deep obsidian/midnight base + ambient glow meshes */
+html.dark[data-theme="blue"],
+.dark[data-theme="blue"] {
+  --gradient-bg: radial-gradient(at 12% 12%, rgba(14, 165, 233, 0.22) 0px, transparent 50%),
+                 radial-gradient(at 88% 88%, rgba(99, 102, 241, 0.22) 0px, transparent 50%),
+                 radial-gradient(at 50% 50%, rgba(59, 130, 246, 0.12) 0px, transparent 65%),
+                 #050b14;
+  --theme-accent: #60a5fa;
+  --theme-ring: rgba(96, 165, 250, 0.3);
+}
+
+html.dark[data-theme="green"],
+.dark[data-theme="green"] {
+  --gradient-bg: radial-gradient(at 12% 12%, rgba(16, 185, 129, 0.22) 0px, transparent 50%),
+                 radial-gradient(at 88% 88%, rgba(20, 184, 166, 0.22) 0px, transparent 50%),
+                 radial-gradient(at 50% 50%, rgba(5, 150, 105, 0.12) 0px, transparent 65%),
+                 #05100b;
+  --theme-accent: #34d399;
+  --theme-ring: rgba(52, 211, 153, 0.3);
+}
+
+html.dark[data-theme="sunset"],
+.dark[data-theme="sunset"] {
+  --gradient-bg: radial-gradient(at 12% 12%, rgba(249, 115, 22, 0.22) 0px, transparent 50%),
+                 radial-gradient(at 88% 88%, rgba(239, 68, 68, 0.22) 0px, transparent 50%),
+                 radial-gradient(at 50% 50%, rgba(245, 158, 11, 0.12) 0px, transparent 65%),
+                 #120805;
+  --theme-accent: #fb923c;
+  --theme-ring: rgba(251, 146, 60, 0.3);
+}
+
+html.dark[data-theme="pink"],
+.dark[data-theme="pink"] {
+  --gradient-bg: radial-gradient(at 12% 12%, rgba(236, 72, 153, 0.22) 0px, transparent 50%),
+                 radial-gradient(at 88% 88%, rgba(168, 85, 247, 0.22) 0px, transparent 50%),
+                 radial-gradient(at 50% 50%, rgba(217, 70, 239, 0.12) 0px, transparent 65%),
+                 #120612;
+  --theme-accent: #f472b6;
+  --theme-ring: rgba(244, 114, 182, 0.3);
+}
+
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900;
+    background: var(--gradient-bg, linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 30%, #e0e7ff 70%, #ede9fe 100%)) fixed !important;
+    background-attachment: fixed !important;
+    min-height: 100vh;
+    @apply text-slate-900 transition-colors duration-300;
   }
+}
+
+/* Frosted glass cards in light mode for subtle gradient integration */
+.bg-white {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Dark mode styling overrides for universal consistency and high readability */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  @apply text-slate-100;
+}
+
+/* Semi-translucent dark glass card surfaces that let the vibrant mesh glow shine through */
+.dark .bg-white {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .bg-white\/95 {
+  background-color: rgba(15, 23, 42, 0.94) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .bg-slate-50 {
+  background-color: rgba(30, 41, 59, 0.7) !important;
+}
+
+.dark .bg-slate-100 {
+  background-color: rgba(30, 41, 59, 0.85) !important;
+}
+
+.dark .bg-slate-100\/80 {
+  background-color: rgba(30, 41, 59, 0.75) !important;
+}
+
+.dark .bg-slate-200 {
+  background-color: rgba(51, 65, 85, 0.75) !important;
+}
+
+.dark .hover\:bg-slate-50:hover {
+  background-color: rgba(51, 65, 85, 0.5) !important;
+}
+
+.dark .hover\:bg-slate-100:hover {
+  background-color: rgba(51, 65, 85, 0.65) !important;
+}
+
+/* Dark mode borders */
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-200\/90,
+.dark .border-slate-300,
+.dark .divide-slate-100,
+.dark .divide-slate-200 {
+  border-color: rgba(51, 65, 85, 0.6) !important;
+}
+
+/* Dark mode typography */
+.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+.dark .text-slate-500 {
+  color: #64748b !important;
+}
+
+.dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+/* Form input elements in dark mode */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea,
+.dark select {
+  background-color: rgba(30, 41, 59, 0.85) !important;
+  color: #f8fafc !important;
+  border-color: rgba(71, 85, 105, 0.8) !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Dark shadow softening */
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow-lg,
+.dark .shadow-xl {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5) !important;
 }
 
 /* Custom scrollbars */
@@ -22,4 +209,10 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
 }

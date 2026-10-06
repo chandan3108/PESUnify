@@ -179,10 +179,10 @@ async function decide(reqId: string, uid: string, accept: boolean) {
   await ensureTeamRoom(q.teamId, `${q.team.name} (team)`, [q.userId]);
   if (q.team.eventId)
     await prisma.eventParticipant.upsert({ where: { userId_eventId: { userId: q.userId, eventId: q.team.eventId } }, create: { userId: q.userId, eventId: q.team.eventId, status: "GOING" }, update: { status: "GOING" } });
-  if (q.kind === "REQUEST") await notify(q.userId, "TEAM_ACCEPTED", `You're in! Welcome to ${q.team.name} as ${q.slot.role} 🎉`, `/teams/${q.teamId}`);
+  if (q.kind === "REQUEST") await notify(q.userId, "TEAM_ACCEPTED", `You are in! Welcome to ${q.team.name} as ${q.slot.role}`, `/teams/${q.teamId}`);
   else {
     const u = await prisma.user.findUnique({ where: { id: q.userId } });
-    await notify(q.team.leaderId, "TEAM_ACCEPTED", `${u?.name} joined ${q.team.name} as ${q.slot.role} 🎉`, `/teams/${q.teamId}`);
+    await notify(q.team.leaderId, "TEAM_ACCEPTED", `${u?.name} joined ${q.team.name} as ${q.slot.role}`, `/teams/${q.teamId}`);
   }
   return q;
 }
@@ -196,10 +196,39 @@ r.post("/team-requests/:id/reject", h(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// ---------- Hackathons List ----------
+r.get("/hackathons", h(async (_req, res) => {
+  const events = await prisma.event.findMany({
+    where: {
+      status: "APPROVED",
+      OR: [{ isHackathon: true }, { kind: "HACKATHON" }],
+    },
+    orderBy: { startsAt: "asc" },
+    include: {
+      club: { select: { id: true, name: true, slug: true, logoUrl: true } },
+      _count: { select: { participants: true, teams: true } },
+    },
+  });
+  res.json(
+    events.map((e) => ({
+      id: e.id,
+      title: e.title,
+      description: e.description,
+      startsAt: e.startsAt,
+      location: e.location,
+      posterUrl: e.posterUrl,
+      club: e.club,
+      participantsCount: e._count.participants,
+      teamsCount: e._count.teams,
+      tags: parseJson<string[]>(e.tags, []),
+    }))
+  );
+}));
+
 // ---------- Hackathon Hub ----------
 r.get("/hackathons/:eventId/hub", h(async (req, res) => {
   const uid = req.user!.id;
-  const event = await prisma.event.findUnique({ where: { id: req.params.eventId }, include: { hostCommunity: true } });
+  const event = await prisma.event.findUnique({ where: { id: req.params.eventId }, include: { hostCommunity: true, club: true } });
   if (!event || !event.isHackathon) throw new HttpError(404, "Hackathon not found");
   const teams = (await prisma.team.findMany({ where: { eventId: event.id }, include: teamSummaryInclude })).map(teamSummary);
   const inTeam = new Set(teams.flatMap((t) => t.members.map((m) => m.id)));
@@ -208,23 +237,78 @@ r.get("/hackathons/:eventId/hub", h(async (req, res) => {
 
   const pool = await candidatePool(req.user!);
   const participants = await prisma.eventParticipant.findMany({ where: { eventId: event.id } });
-  const partIds = new Set(participants.map((p) => p.userId));
-  const lookingForTeam = pool
-    .filter((u) => !inTeam.has(u.id) && (partIds.has(u.id) || parseJson<string[]>(u.lookingFor, []).includes("HACKATHON")))
-    .slice(0, 24)
-    .map(toCard);
+  const partMap = new Map(participants.map((p) => [p.userId, p]));
+  const myParticipant = partMap.get(uid);
+
+  // Free agents / students looking for teams
+  const freeAgents = pool
+    .filter((u) => !inTeam.has(u.id))
+    .map((u) => {
+      const part = partMap.get(u.id);
+      return {
+        ...toCard(u),
+        lookingForTeam: part?.lookingForTeam ?? false,
+        teamRole: part?.teamRole ?? null,
+        teamBio: part?.teamBio ?? null,
+        hasRsvpd: !!part,
+      };
+    })
+    .filter((u) => u.lookingForTeam || u.hasRsvpd || parseJson<string[]>(u.lookingFor, []).includes("HACKATHON"))
+    .sort((a, b) => (b.lookingForTeam ? 1 : 0) - (a.lookingForTeam ? 1 : 0))
+    .slice(0, 30);
 
   const announcements = await prisma.post.findMany({ where: { eventId: event.id, removed: false }, include: { author: true, _count: { select: { comments: true } } }, orderBy: { createdAt: "desc" }, take: 5 });
+
+  // Check if current user leads a team in this hackathon with open slots
+  const myLedTeams = teams.filter((t) => t.leader.id === uid);
 
   res.json({
     event: { ...event, tags: parseJson<string[]>(event.tags, []) },
     participants: participants.length,
-    myStatus: participants.find((p) => p.userId === uid)?.status ?? null,
+    myStatus: myParticipant?.status ?? null,
+    myLookingForTeam: myParticipant?.lookingForTeam ?? false,
+    myTeamRole: myParticipant?.teamRole ?? null,
+    myTeamBio: myParticipant?.teamBio ?? null,
     teams: teams.map((t) => ({ ...t, needsMe: t.openSlots.filter((s) => s.skills.some((k) => mySkills.includes(k))).map((s) => s.role) })),
     myTeam: teams.find((t) => t.members.some((m) => m.id === uid)) ?? null,
-    lookingForTeam,
+    myLedTeams,
+    lookingForTeam: freeAgents,
     discussion: announcements.map((p) => ({ id: p.id, title: p.title, author: p.anonymous ? null : tinyUser(p.author), comments: p._count.comments, createdAt: p.createdAt })),
   });
+}));
+
+// ---------- Toggle Looking For Team (Free Agent) ----------
+r.post("/hackathons/:eventId/looking-for-team", h(async (req, res) => {
+  const uid = req.user!.id;
+  const { lookingForTeam, teamRole, teamBio } = z
+    .object({
+      lookingForTeam: z.boolean(),
+      teamRole: z.string().max(60).optional().nullable(),
+      teamBio: z.string().max(300).optional().nullable(),
+    })
+    .parse(req.body);
+
+  const event = await prisma.event.findUnique({ where: { id: req.params.eventId } });
+  if (!event || !event.isHackathon) throw new HttpError(404, "Hackathon not found");
+
+  await prisma.eventParticipant.upsert({
+    where: { userId_eventId: { userId: uid, eventId: event.id } },
+    create: {
+      userId: uid,
+      eventId: event.id,
+      status: "GOING",
+      lookingForTeam,
+      teamRole: lookingForTeam ? teamRole : null,
+      teamBio: lookingForTeam ? teamBio : null,
+    },
+    update: {
+      lookingForTeam,
+      teamRole: lookingForTeam ? teamRole : null,
+      teamBio: lookingForTeam ? teamBio : null,
+    },
+  });
+
+  res.json({ ok: true, lookingForTeam, teamRole, teamBio });
 }));
 
 export default r;

@@ -81,7 +81,7 @@ r.post("/connections/:id/accept", h(async (req, res) => {
   const c = await ownIncoming(req.params.id, req.user!.id);
   await prisma.connection.update({ where: { id: c.id }, data: { status: "ACCEPTED" } });
   const room = await ensureDmRoom(c.fromId, c.toId);
-  await notify(c.fromId, "CONNECTION_ACCEPTED", `${req.user!.name} accepted your connection request 🎉`, `/chat/${room.id}`);
+  await notify(c.fromId, "CONNECTION_ACCEPTED", `${req.user!.name} accepted your connection request`, `/chat/${room.id}`);
   res.json({ ok: true, roomId: room.id });
 }));
 
